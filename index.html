@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="Xの検索条件を保存してワンタップで開く自分専用ツール">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>X Search Manager</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141e32;--line:#2a3853;--muted:#a6b3c9;--text:#f1f5ff;--accent:#8ba7ff;--green:#6de0b0;--gold:#ffd36b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 12% 0%,#1d3157 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:11px 14px;background:var(--accent);color:#091326;font-weight:750}
+.app{max-width:980px;margin:auto;padding:20px 15px 48px}.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}.logo{width:46px;height:46px;border-radius:15px;background:#f2f5ff;color:#101827;display:grid;place-items:center;font-size:25px;font-weight:900}.top h1{font-size:20px;margin:0}.sub{font-size:12px;color:var(--muted)}.pill{margin-left:auto;border:1px solid #315b50;color:var(--green);padding:4px 9px;border-radius:99px;font-size:11px;white-space:nowrap}
+.panel{background:rgba(20,30,50,.94);border:1px solid var(--line);border-radius:18px;padding:15px;margin:13px 0}.toolbar{display:flex;gap:9px;flex-wrap:wrap}.field{width:100%;background:#0d1628;border:1px solid var(--line);color:var(--text);padding:12px;border-radius:11px;outline:none}.field:focus{border-color:var(--accent)}.toolbar .field{flex:1;min-width:190px}
+.section{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 10px}.section h2{font-size:15px;margin:0}.muted{color:var(--muted);font-size:12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:11px}.item{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}.itemhead{display:flex;align-items:center;gap:8px}.item h3{font-size:15px;margin:0;overflow-wrap:anywhere}.cat{margin-left:auto;color:#cbd8f4;background:#263653;border-radius:99px;padding:3px 8px;font-size:11px;white-space:nowrap}.query{font-size:12px;color:var(--muted);margin:10px 0;overflow-wrap:anywhere;min-height:36px}.actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.actions button,.searchlink{font-size:13px;padding:10px 11px;min-height:40px}.searchlink{display:inline-flex;justify-content:center;align-items:center;background:var(--accent);color:#091326;border-radius:12px;font-weight:750;text-decoration:none;white-space:nowrap}.search{flex:1}.secondary{background:#293953;color:var(--text)}.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}.star{background:transparent;color:var(--gold);font-size:19px;padding:2px 5px}.empty{text-align:center;color:var(--muted);padding:28px 10px}.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}.modal.show{display:flex}.dialog{width:min(540px,100%);background:#151f34;border:1px solid var(--line);border-radius:18px;padding:18px;max-height:90vh;overflow:auto}.dialog h2{margin:0 0 14px;font-size:18px}.formrow{margin:12px 0}.formrow label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}.formrow select{width:100%}.dialogfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}.hint{font-size:12px;color:var(--muted);margin-top:11px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#edf2ff;color:#101827;padding:10px 15px;border-radius:99px;display:none;z-index:9;font-size:13px;box-shadow:0 8px 30px #0006}.filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.filters select{flex:1;min-width:130px}.top-actions{display:flex;gap:7px;align-items:center}.install{background:#173d34;color:#9af0cc;border:1px solid #2b725e}
+@media(max-width:560px){.app{padding:16px 11px 38px}.top h1{font-size:18px}.toolbar button{width:100%}.toolbar .field{min-width:100%}.pill{display:none}.actions button{flex:1}.section{margin-top:19px}}
+</style></head>
+<body><main class="app">
+<header class="top"><div class="logo" aria-hidden="true">⌕</div><div><h1>X Search Manager</h1><div class="sub">検索条件を保存して、ワンタップでXへ</div></div><span class="pill">v0.3</span></header>
+<section class="panel">
+ <div class="toolbar"><input id="filter" class="field" placeholder="保存した検索を探す…"><button id="add">＋ 検索を追加</button></div>
+ <div class="filters"><select id="catFilter" class="field"><option value="">すべてのカテゴリー</option><option>ゲーム</option><option>アニメ</option><option>イラスト</option><option>ニュース</option><option>その他</option></select><select id="sort" class="field"><option value="new">新しい順</option><option value="name">名前順</option><option value="fav">お気に入り優先</option></select></div>
+ <div class="hint">検索ボタンを押すとXの検索結果を開きます。</div>
+</section>
+<div class="section"><h2>⭐ お気に入り</h2><span id="favCount" class="muted"></span></div><div id="favorites" class="grid"></div>
+<div class="section"><h2>すべての検索</h2><span id="allCount" class="muted"></span></div><div id="items" class="grid"></div>
+<section class="panel"><div class="section" style="margin:0 0 10px"><h2>データのバックアップ</h2></div><div class="toolbar"><button id="export" class="secondary">JSONを書き出す</button><button id="importBtn" class="ghost">JSONを読み込む</button><button id="install" class="install" hidden>ホーム画面に追加</button><input id="file" type="file" accept="application/json" hidden></div><div class="hint">検索条件はこの端末のブラウザに保存されます。自動同期は未対応です。JSONを書き出して別の端末で読み込めます。</div></section>
+</main>
+<div id="modal" class="modal"><div class="dialog"><h2 id="modalTitle">検索を追加</h2><div class="formrow"><label>表示名</label><input id="name" maxlength="200" class="field" placeholder="例：原神イラスト"></div><div class="formrow"><label>検索ワード・演算子</label><input id="query" maxlength="4000" class="field" placeholder="原神 filter:images min_faves:500"></div><div class="formrow"><label>カテゴリー</label><select id="category" class="field"><option>ゲーム</option><option>アニメ</option><option>イラスト</option><option>ニュース</option><option>その他</option></select></div><div class="dialogfoot"><button id="cancel" class="ghost">キャンセル</button><button id="save">保存</button></div></div></div><div id="toast" class="toast"></div>
+<script>
+const KEY='x-search-manager-v2';
+const CATEGORIES=['ゲーム','アニメ','イラスト','ニュース','その他'];
+const defaults=[
+{id:1,name:'原神イラスト',query:'原神 filter:images min_faves:500',category:'ゲーム',favorite:true,created:1},
+{id:2,name:'鳴潮イラスト',query:'鳴潮 filter:images min_faves:500',category:'ゲーム',favorite:true,created:2},
+{id:3,name:'ゼンゼロ動画',query:'ゼンレスゾーンゼロ filter:videos',category:'ゲーム',favorite:false,created:3},
+{id:4,name:'アニメイラスト',query:'アニメ filter:images min_faves:500',category:'アニメ',favorite:false,created:4}
+];
+let data=load(),editing=null,installPrompt=null;
+function normalize(input){
+ if(!Array.isArray(input)||input.length>5000)throw new Error('invalid data');
+ const used=new Set();
+ return input.map((x,i)=>{
+  if(!x||typeof x.name!=='string'||typeof x.query!=='string'||!x.name.trim()||!x.query.trim()||x.name.length>200||x.query.length>4000)throw new Error('invalid search');
+  let id=Number(x.id);if(!Number.isSafeInteger(id)||id<=0||used.has(id))id=Date.now()+i;while(used.has(id))id++;used.add(id);
+  return {id,name:x.name.trim(),query:x.query.trim(),category:CATEGORIES.includes(x.category)?x.category:'その他',favorite:x.favorite===true,created:Number.isSafeInteger(x.created)?x.created:id};
+ });
+}
+function load(){try{let raw=localStorage.getItem(KEY);if(raw===null)raw=localStorage.getItem('x-search-manager-v1');return raw===null?structuredClone(defaults):normalize(JSON.parse(raw))}catch{return structuredClone(defaults)}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(data));render();return true}catch{render();toast('保存できませんでした。バックアップを取ってください');return false}}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function searchUrl(q){return "https://x.com/search?q="+encodeURIComponent(q)+"&src=typed_query&f=live"}
+function card(x){return `<article class="item"><div class="itemhead"><button class="star" data-star="${x.id}" aria-label="お気に入り">${x.favorite?'★':'☆'}</button><h3>${esc(x.name)}</h3><span class="cat">${esc(x.category)}</span></div><div class="query">${esc(x.query)}</div><div class="actions"><a class="search searchlink" href="${esc(searchUrl(x.query))}" target="_blank" rel="noopener">Xで検索 ↗</a><button class="secondary" data-edit="${x.id}">編集</button><button class="ghost" data-delete="${x.id}">削除</button></div></article>`}
+function render(){
+ const term=document.getElementById('filter').value.trim().toLowerCase(),cat=document.getElementById('catFilter').value,sort=document.getElementById('sort').value;
+ let filtered=data.filter(x=>(x.name+' '+x.query+' '+x.category).toLowerCase().includes(term)&&(!cat||x.category===cat));
+ if(sort==='name')filtered.sort((a,b)=>a.name.localeCompare(b.name,'ja'));else if(sort==='fav')filtered.sort((a,b)=>Number(b.favorite)-Number(a.favorite));else filtered.sort((a,b)=>(b.created||0)-(a.created||0));
+ const fav=filtered.filter(x=>x.favorite);document.getElementById('favorites').innerHTML=fav.length?fav.map(card).join(''):'<div class="empty">お気に入りはまだありません</div>';
+ document.getElementById('items').innerHTML=filtered.length?filtered.map(card).join(''):'<div class="empty">検索が見つかりません。新しく追加してみてください。</div>';
+ document.getElementById('favCount').textContent=fav.length+' 件';document.getElementById('allCount').textContent=filtered.length+' / '+data.length+' 件';
+}
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';setTimeout(()=>el.style.display='none',1900)}
+function openModal(x){editing=x?.id??null;document.getElementById('modalTitle').textContent=x?'検索を編集':'検索を追加';document.getElementById('name').value=x?.name||'';document.getElementById('query').value=x?.query||'';document.getElementById('category').value=x?.category||'ゲーム';document.getElementById('modal').classList.add('show')}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+document.getElementById('add').onclick=()=>openModal();document.getElementById('cancel').onclick=closeModal;document.getElementById('filter').oninput=render;document.getElementById('catFilter').onchange=render;document.getElementById('sort').onchange=render;
+document.getElementById('save').onclick=()=>{const name=document.getElementById('name').value.trim(),query=document.getElementById('query').value.trim(),category=document.getElementById('category').value;if(!name||!query){toast('表示名と検索ワードを入力してください');return}if(editing){const x=data.find(v=>v.id===editing);Object.assign(x,{name,query,category})}else data.unshift({id:Date.now(),name,query,category,favorite:false,created:Date.now()});if(persist()){closeModal();toast('保存しました')}};
+document.body.addEventListener('click',e=>{const s=e.target.closest('[data-search]'),ed=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete]'),st=e.target.closest('[data-star]');if(ed)openModal(data.find(v=>v.id==ed.dataset.edit));if(del){const x=data.find(v=>v.id==del.dataset.delete);if(confirm(`「${x.name}」を削除しますか？`)){data=data.filter(v=>v.id!==x.id);if(persist())toast('削除しました')}}if(st){const x=data.find(v=>v.id==st.dataset.star);x.favorite=!x.favorite;persist()}});
+document.getElementById('export').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='x-search-manager-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+document.getElementById('importBtn').onclick=()=>document.getElementById('file').click();document.getElementById('file').onchange=async e=>{try{const parsed=JSON.parse(await e.target.files[0].text());const cleaned=normalize(parsed);if(confirm('現在の検索データを読み込んだ内容で置き換えますか？')){data=cleaned;if(persist())toast('読み込みました')}}catch{toast('ファイルを読み込めませんでした')}e.target.value=''};
+if(/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1){document.getElementById('install').hidden=false}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;document.getElementById('install').hidden=false});
+document.getElementById('install').onclick=async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null}else toast('iPhoneはSafariの共有メニューから「ホーム画面に追加」を選んでください')};
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script></body></html>
